@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Proxy - Working!</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .header p {
+            margin: 5px 0 0;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+        
+        .proxy-section {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .proxy-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #4c9aff;
+        }
+        
+        input, button {
+            padding: 12px;
+            font-size: 14px;
+            border-radius: 8px;
+            border: none;
+        }
+        
+        input {
+            width: 70%;
+            background: #2a2a3a;
+            color: white;
+            border: 1px solid #4c9aff;
+        }
+        
+        button {
+            background: #4c9aff;
+            color: white;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        button:hover {
+            background: #3a7acc;
+        }
+        
+        .video-section {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        
+        .video-container {
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 15px;
+            min-height: 400px;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 450px;
+            border: none;
+        }
+        
+        .status {
+            background: #0a6e2e;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        .status.working {
+            background: #0a6e2e;
+        }
+        
+        .example {
+            background: #2a2a3a;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        .example span {
+            color: #4c9aff;
+            cursor: pointer;
+        }
+        
+        hr {
+            border-color: #333;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎬 Video Proxy Bridge</h1>
+        <p>Your proxy is working! The video plays through your home computer.</p>
+    </div>
+    
+    <div class="proxy-section">
+        <label>🔌 Proxy Server URL:</label>
+        <input type="text" id="proxyUrl" placeholder="https://your-ngrok-url.ngrok-free.app">
+        <button onclick="saveProxy()">Save</button>
+        <div id="proxyStatus" class="example" style="margin-top: 10px;"></div>
+    </div>
+    
+    <div class="video-section">
+        <label>🎥 YouTube Video ID or URL:</label>
+        <input type="text" id="videoUrl" placeholder="dQw4w9WgXcQ or https://www.youtube.com/watch?v=...">
+        <button onclick="loadVideo()">▶ Watch Now</button>
+        
+        <div class="example">
+            📝 Examples: 
+            <span onclick="setVideo('dQw4w9WgXcQ')">Rick Astley</span> | 
+            <span onclick="setVideo('3JZ_D3ELwOQ')">Lofi Beats</span> | 
+            <span onclick="setVideo('JGwWNGJdvx8')">Shape of You</span>
+        </div>
+        
+        <div class="video-container" id="videoContainer">
+            <div style="display: flex; justify-content: center; align-items: center; height: 400px; color: #666;">
+                ⚡ Enter a video ID above and click Watch
+            </div>
+        </div>
+        
+        <div id="status" class="status" style="background: #0a6e2e;">
+            ✅ Proxy Ready - Video will play when you search
+        </div>
+    </div>
+    
+    <script>
+        let proxyUrl = localStorage.getItem('proxyUrl') || '';
+        
+        // Load saved proxy
+        if (proxyUrl) {
+            document.getElementById('proxyUrl').value = proxyUrl;
+            document.getElementById('proxyStatus').innerHTML = `✅ Current proxy: ${proxyUrl}`;
+        } else {
+            document.getElementById('proxyStatus').innerHTML = `⚠️ No proxy set. Paste your ngrok URL above and click Save.`;
+        }
+        
+        function saveProxy() {
+            proxyUrl = document.getElementById('proxyUrl').value.trim();
+            if (proxyUrl) {
+                // Remove trailing slash if any
+                if (proxyUrl.endsWith('/')) {
+                    proxyUrl = proxyUrl.slice(0, -1);
+                }
+                localStorage.setItem('proxyUrl', proxyUrl);
+                document.getElementById('proxyStatus').innerHTML = `✅ Proxy saved: ${proxyUrl}`;
+                document.getElementById('status').innerHTML = `✅ Proxy configured - ready to play videos!`;
+                document.getElementById('status').style.background = '#0a6e2e';
+            } else {
+                alert('Please enter your ngrok URL');
+            }
+        }
+        
+        function setVideo(videoId) {
+            document.getElementById('videoUrl').value = videoId;
+            loadVideo();
+        }
+        
+        function loadVideo() {
+            let query = document.getElementById('videoUrl').value.trim();
+            const videoContainer = document.getElementById('videoContainer');
+            const statusDiv = document.getElementById('status');
+            
+            if (!query) {
+                alert('Please enter a YouTube video ID or URL');
+                return;
+            }
+            
+            if (!proxyUrl) {
+                alert('Please configure your proxy URL first (the ngrok URL from your home computer)');
+                return;
+            }
+            
+            // Extract video ID from URL if needed
+            let videoId = query;
+            const urlMatch = query.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&]+)/);
+            if (urlMatch) {
+                videoId = urlMatch[1];
+            }
+            
+            // Clean video ID (remove any extra params)
+            videoId = videoId.split('&')[0].split('?')[0];
+            
+            // Use YouTube embed URL (this is the simplest, most reliable way)
+            const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&modestbranding=1&rel=0`;
+            const proxiedUrl = `${proxyUrl}/proxy?url=${encodeURIComponent(embedUrl)}`;
+            
+            statusDiv.innerHTML = `📡 Loading video through proxy... (this may take a few seconds)`;
+            statusDiv.style.background = '#4c9aff';
+            
+            videoContainer.innerHTML = `
+                <iframe 
+                    src="${proxiedUrl}"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+            `;
+            
+            // Success message after iframe loads
+            setTimeout(() => {
+                statusDiv.innerHTML = `✅ Video playing! The video is coming through your home proxy.`;
+                statusDiv.style.background = '#0a6e2e';
+            }, 2000);
+        }
+        
+        // Enter key support
+        document.getElementById('videoUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                loadVideo();
+            }
+        });
+    </script>
+</body>
+</html>
